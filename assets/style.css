@@ -493,6 +493,7 @@ html.inapp .go-inapp{display:block}
 .go-head .logo{width:72px;height:72px;border-radius:18px}
 .go-head .logo-icon svg{width:40px;height:40px}
 .go-head h1{font-size:24px;line-height:1.25}
+.go-head h1,.go-head>p{text-wrap:balance}
 .go-head>p{color:var(--muted);font-size:13px}
 .go-head .sec-banner{color:var(--text)}
 .go-count{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 14px;font-weight:600}
@@ -505,11 +506,11 @@ html.inapp .go-inapp{display:block}
 .golink .go-channels .btn{white-space:nowrap;gap:6px;padding-inline:8px}
 @media(max-width:379px){.go-channels .btn .ico:last-child{display:none}}
 .go-catalog{display:flex;flex-direction:column;gap:12px}
-.golink .btn-catalog{background:#1C1F23;border-color:#1C1F23;color:#FFFFFF;font-weight:600;
-box-shadow:0 6px 16px rgba(28,31,35,.18)}
-.golink .btn-catalog:hover{background-color:#2D3238;border-color:#2D3238}
+.go-catalog>.btn-primary{font-weight:600;box-shadow:var(--shadow)}
 .go-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .go-chips a{display:flex;align-items:center;min-height:40px;padding:6px 14px;border:1px solid var(--line);
 border-radius:99px;background:var(--card);color:var(--text);text-decoration:none;font-size:13px}
 .go-hot{color:var(--text);text-decoration:none}
+.go-hot-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.go-hot-head .ico{flex:none;color:var(--accent-ink)}
 .go-hot img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
