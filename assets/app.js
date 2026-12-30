@@ -117,6 +117,22 @@
     });
   });
 
+  /* ---------------- поиск на /go/ ---------------- */
+  $$('form[data-go-search]').forEach(function (form) {
+    var input = $('input', form), msg = $('.go-msg', form), text = $('span', msg);
+    var map = JSON.parse($('#go-lots').textContent);
+    input.addEventListener('input', function () { msg.hidden = true; });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var m = /^\s*(?:(?:лот|lot)\s*)?(?:[#№]\s*)?(\d{1,6})\s*$/i.exec(input.value);
+      var n = m ? String(parseInt(m[1], 10)) : '';
+      if (Object.prototype.hasOwnProperty.call(map, n)) { location.href = map[n]; return; }
+      text.textContent = n ? form.getAttribute('data-missing').replace('{n}', n) :
+        form.getAttribute('data-bad');
+      msg.hidden = false;
+    });
+  });
+
   /* ---------------- фильтры каталога ---------------- */
   var cards = $$('[data-card]');
   var chips = $$('.chip');
@@ -285,15 +301,15 @@
   });
 
   /* ---------------- веб-секретарь ---------------- */
-  var sec = $('#secretary');
+  var boxes = $$('.modal[data-scenario]'), sec = boxes[0];
   var state = {}, history = [];
 
   function show(step) {
     $$('[data-step]', sec).forEach(function (s) {
       s.hidden = s.getAttribute('data-step') !== step;
       if (!s.hidden) {
-        $('#sec-title', sec).textContent = s.getAttribute('data-title');
-        $('#sec-sub', sec).textContent = s.getAttribute('data-sub');
+        $('.sheet-head h2', sec).textContent = s.getAttribute('data-title');
+        $('.sheet-head p', sec).textContent = s.getAttribute('data-sub');
       }
     });
     state.step = step;
@@ -362,7 +378,7 @@
     var parts = [T.msgHello];
     if (state.lot) parts.push(T.msgLot.replace('{code}', pad(state.lot)));
     if (state.scenario === 'viewing') parts.push(T.msgViewing + ' ' + state.visit + '.');
-    if (state.scenario === 'question') parts.push(T.msgQuestion);
+    if (state.scenario === 'question') parts.push(state.lot ? T.msgQuestion : T.msgAsk);
     if (state.scenario === 'sell') parts.push(T.msgSell + ' ' + state.type + ', ' + state.city + '.');
     if (state.lot) parts.push(lotUrl());
     var text = parts.join(' ');
@@ -380,12 +396,12 @@
     if (text) el.scrollIntoView({block: 'nearest'});
   }
 
-  if (sec) {
-    $('[data-back]', sec).addEventListener('click', function () {
+  boxes.forEach(function (box) {
+    $('[data-back]', box).addEventListener('click', function () {
       if (history.length) show(history.pop());
     });
-    sec.addEventListener('click', function (e) {
-      if (e.target === sec) { closeModal(sec); return; }
+    box.addEventListener('click', function (e) {
+      if (e.target === box) { closeModal(box); return; }
       var b = e.target.closest('[data-act]');
       if (!b) return;
       var act = b.getAttribute('data-act'), value = b.getAttribute('data-value');
@@ -435,7 +451,7 @@
       if (act === 'agree') { state.agreed = true; contact(); }
     });
 
-    var form = $('.lead-form', sec);
+    var form = $('.lead-form', box);
     filterInput(form.elements.client_phone, cleanPhone);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -472,7 +488,7 @@
         status(out, T.sendFail, 'err');
       }).then(function () { send.disabled = false; });
     });
-  }
+  });
 
   /* ---------------- общие клики ---------------- */
   var hintBox = $('#inapp-modal');
@@ -491,7 +507,10 @@
     if (el.hasAttribute('data-copy')) copy(el.getAttribute('data-copy'));
     if (el.hasAttribute('data-copy-page')) copy(location.origin + location.pathname);
     if (el.hasAttribute('data-copy-site')) copy(el.getAttribute('data-copy-site') || location.origin + '/');
-    if (el.hasAttribute('data-open') && sec) openSecretary();
+    if (el.hasAttribute('data-open') && boxes.length) {
+      sec = document.getElementById(el.getAttribute('data-open') || 'secretary');
+      openSecretary();
+    }
     if (el.hasAttribute('data-close')) closeModal(el.closest('.modal'));
   });
   document.addEventListener('keydown', function (e) {
