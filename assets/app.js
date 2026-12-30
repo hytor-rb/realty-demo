@@ -378,7 +378,7 @@
     var parts = [T.msgHello];
     if (state.lot) parts.push(T.msgLot.replace('{code}', pad(state.lot)));
     if (state.scenario === 'viewing') parts.push(T.msgViewing + ' ' + state.visit + '.');
-    if (state.scenario === 'question') parts.push(state.lot ? T.msgQuestion : T.msgAsk);
+    if (state.scenario === 'question') parts.push(T.msgQuestion);
     if (state.scenario === 'sell') parts.push(T.msgSell + ' ' + state.type + ', ' + state.city + '.');
     if (state.lot) parts.push(lotUrl());
     var text = parts.join(' ');
